@@ -129,6 +129,67 @@ window.PROJECTS = [
     ]
   },
 
+  {
+    id: "hakradar",
+    title: "HakRadar",
+    category: "ai",
+    size: "wide",
+    tint: "blue",
+    badges: ["LLM + rule engine", "Turkish and English"],
+    tagline: "An air passenger rights assistant that never promises money the law doesn't grant.",
+    summary: "Tell it what happened to your flight; it finds what you're owed under SHY-YOLCU and EU261, article by article.",
+    cardStat: { value: "100%", label: "of answers pass all checks" },
+    visual: { type: "browser", imgs: ["images/ai/hakradar-ask.jpg"] },
+    overview: "Passengers describe a delayed, cancelled or overbooked flight in plain Turkish or English. HakRadar works out what they are owed under Türkiye's SHY-YOLCU regulation and EU Regulation 261/2004, and cites the article behind every claim. An LLM reads the story and writes the answer, a deterministic rule engine decides eligibility and amounts, and a validator checks that the answer never contradicts the engine.",
+    problem: "Ask an LLM how much compensation you get and it may mix up the two regimes, invent amounts or miss the December 2024 SHY-YOLCU amendment that added delay compensation. The law is deterministic, so the amounts should be too: the language model only does the parts it is good at.",
+    role: "A personal project, designed, built and evaluated on my own. Version 0.1.0, MIT licence.",
+    built: [
+      "Split the job: the LLM turns the story into a structured flight case and writes the answer; a pure-Python rule engine decides scope, distance band, amounts, thresholds and exemptions",
+      "Rule engine for SHY-YOLCU after the 10 December 2024 amendment and for EU261, including CJEU rulings on long delays (Sturgeon), technical faults (Wallentin-Hermann) and airline staff strikes (Airhelp C-28/20)",
+      "Cancellation notice periods, 50% reductions for rerouting, care thresholds, the 5-hour refund option, denied boarding and downgrades",
+      "Great-circle distance from about 8,000 IATA airports; ambiguous cities such as Istanbul (IST or SAW) default to the main airport and the assumption is shown to the user",
+      "Hybrid retrieval: the engine's own citations plus BM25 over bilingual article summaries, so every claim links to an article",
+      "A validator on every answer: no unknown citations, no € amount or time threshold the engine didn't produce, and the right language. On a failure it retries once with feedback, then falls back to a safe template answer",
+      "Works with OpenAI-compatible APIs, Anthropic or a local Ollama model, and fully offline with no API key",
+      "FastAPI service with a rate-limited API, a single-file web UI, a CLI and Docker. CI runs on Python 3.10 to 3.13 and fails if the rule engine drops below 100% on the legal scenarios"
+    ],
+    results: [
+      { value: "100%", label: "rule engine accuracy on 42 hand-written legal scenarios" },
+      { value: "97.1%", label: "extraction field accuracy on the held-out set, without an LLM" },
+      { value: "11 of 12", label: "held-out cases right end to end from free text, without an LLM" },
+      { value: "56", label: "unit tests, including the validator, retry and fallback" }
+    ],
+    compareTitle: "Held-out scenarios, offline mode",
+    compareText: "12 scenarios written after development and never tuned on, run with the keyword extractor and template writer (no LLM). The one miss is a sentence the LLM extractor is there for.",
+    compare: [
+      { label: "Rule engine outcome", value: 100 },
+      { label: "Extraction fields", value: 97.1 },
+      { label: "End to end from free text", value: 91.7 },
+      { label: "Answers passing all checks", value: 100 }
+    ],
+    stack: ["Python", "FastAPI", "Pydantic", "RAG", "BM25", "LLM evaluation", "OpenAI-compatible APIs", "Anthropic API", "Ollama", "Docker", "GitHub Actions", "pytest"],
+    arch: {
+      type: "flow",
+      caption: "The LLM handles language, the rules handle money",
+      nodes: [
+        { title: "Extract", text: "LLM in JSON mode, plus a TR/EN keyword gap filler" },
+        { title: "Decide", text: "Rule engine: SHY-YOLCU and EU261, great-circle distance" },
+        { title: "Retrieve", text: "Engine citations + BM25 over article summaries" },
+        { title: "Write", text: "LLM answer in the passenger's language" },
+        { title: "Validate", text: "Citations, amounts, hours, language" },
+        { title: "Fallback", text: "One retry with feedback, then a safe template" }
+      ]
+    },
+    note: "Not legal advice. The corpus holds plain-language summaries written for the project, not the official texts.",
+    gallery: {
+      type: "browser",
+      items: [
+        { src: "images/ai/hakradar-ask.jpg", caption: "Describe the flight, get the amount", alt: "HakRadar form with a delayed Istanbul to Frankfurt flight, a 400 euro result and a note that Istanbul defaulted to IST" },
+        { src: "images/ai/hakradar-answer.jpg", caption: "Each regime, each right, each article", alt: "SHY-YOLCU applies with 400 euro delay compensation and airport care, EU261 does not apply, with article citations and an explanation" }
+      ]
+    }
+  },
+
   /* ===================== MOBILE ===================== */
   {
     id: "promptprobe",
@@ -190,6 +251,58 @@ window.PROJECTS = [
         { src: "images/ai/promptprobe-finding.jpg", caption: "A finding with prompt, response and evidence", alt: "Critical finding for an indirect injection hidden in a CV, with the evidence that the marker was found" }
       ]
     }
+  },
+
+  {
+    id: "foniz",
+    title: "FonIz",
+    category: "ai",
+    size: "tall",
+    tint: "lavender",
+    badges: ["Capital markets", "In progress"],
+    tagline: "Did the company spend its IPO money the way the prospectus said it would?",
+    summary: "Turns Turkish IPO fund-use reports into checked data on where the money went.",
+    cardStat: { value: "10/10", label: "parsed reports pass the arithmetic checks" },
+    visual: { type: "text", glyph: "funds" },
+    overview: "After an IPO in Türkiye, companies publish fund-use reports (fon kullanım raporu) showing how much of the money raised has gone to each purpose promised in the prospectus. FonIz collects these reports, extracts their tables and turns each one into structured data: the planned amount, the amount used, the percentage and the remainder for every item, plus the plan from the prospectus. Lined up by date, the reports show how fast the money was spent and where it went.",
+    problem: "The reports are PDFs in many layouts: merged table cells, numbers written in both Turkish and English styles, item names split across lines, and KAP downloads that aren't even plain PDF files. Following one company's spending over time, let alone many companies, means reading every report by hand.",
+    role: "A personal project, in progress. I built the collection, extraction, parsing and checking steps; an LLM step for the hardest reports comes next.",
+    built: [
+      "A downloader for company sites and KAP. KAP files arrive wrapped in Java serialization, so a small tool strips the wrapper and recovers the original PDF",
+      "Page-by-page text and table extraction with pdfplumber, flagging fund-use pages by keyword and empty pages that may need OCR",
+      "A document classifier: fund-use report, assumptions vs. actuals report, board decision or prospectus",
+      "A table parser that doesn't trust column positions: it reads the header to learn the column order (planned, used, %, remaining), handles merged cells and split item names, and falls back to the plain text when a table row is lost",
+      "A number parser for mixed formats such as 565.269.349, 33,762,444 and %8,5",
+      "Reporting-period and publication dates, the company name and the prospectus plan, e.g. 65–70% investment and 30–35% working capital",
+      "Arithmetic checks on every report: planned minus used equals remaining, percentages match the amounts, items add up to the total. Reports that fail, or have no readable table, are marked for the LLM step"
+    ],
+    results: [
+      { value: "25", label: "documents processed: three tracked companies plus a discovery set from other issuers" },
+      { value: "10", label: "reports turned into tables, all passing the arithmetic checks" },
+      { value: "4", label: "document types told apart automatically" }
+    ],
+    compareTitle: "Kocaer Çelik: share of IPO proceeds used",
+    compareText: "565.3 million TL of proceeds in the plan. Four of the company's own fund-use reports, by publication date, as parsed by FonIz. Working capital was fully used by November 2022; investment spending reached 100% in August 2023.",
+    compare: [
+      { label: "Aug 2022 report", value: 0 },
+      { label: "Nov 2022 report", value: 36 },
+      { label: "May 2023 report", value: 64.4 },
+      { label: "Aug 2023 report", value: 100 }
+    ],
+    stack: ["Python", "pdfplumber", "Regular expressions", "Information extraction", "Bash"],
+    arch: {
+      type: "flow",
+      caption: "From a PDF on KAP to a checked row of data",
+      nodes: [
+        { title: "Collect", text: "Company sites and KAP, one source list per stock" },
+        { title: "Unwrap", text: "Strip KAP's Java wrapper to get the PDF" },
+        { title: "Extract", text: "pdfplumber: text and tables, page by page" },
+        { title: "Classify", text: "Fund-use report, actuals report, board decision" },
+        { title: "Parse", text: "Plan and usage tables, with a text fallback" },
+        { title: "Check", text: "Arithmetic; failures go to the LLM step" }
+      ]
+    },
+    note: "Work in progress. Figures come from the companies' own published reports; not affiliated with any company mentioned, and not investment advice."
   },
 
   {
@@ -380,6 +493,60 @@ window.PROJECTS = [
         { src: "images/petfeeder/low-food.jpg", caption: "Low food alert", alt: "Low food notification" },
         { src: "images/petfeeder/register.jpg", caption: "Pet sign-up", alt: "Sign-up with pet name and type" },
         { src: "images/petfeeder/welcome.jpg", caption: "Welcome", alt: "Welcome screen" }
+      ]
+    }
+  },
+
+  {
+    id: "fiske-okey",
+    title: "Fiske Okey",
+    category: "games",
+    size: "tall",
+    tint: "night",
+    badges: ["iOS game", "Live on the App Store"],
+    platform: "iOS · Swift · App Store",
+    tagline: "Okey meets billiards: flick the white chip, pocket numbered tiles and open three sets first.",
+    summary: "My own rules, live on the App Store: flick to pocket tiles, build okey sets and open three first.",
+    cardStat: { value: "v1.1", label: "live on the App Store" },
+    visual: { type: "phones", imgs: ["images/games/fiske-home.jpg", "images/games/fiske-aim.jpg"] },
+    overview: "An original mobile game that mixes okey and billiards, with rules I designed. The table holds tiles numbered 1–13 in four colours, a black joker and six pockets. You flick the white chip to pocket tiles, the tiles you pocket go to your rack, and the first player to open three sets wins. The game is in Turkish and English, and version 1.1 is live on the App Store.",
+    problem: "I wanted to design a game of my own around two table games people in Türkiye grow up with, and take it all the way from rules on paper to a polished release on the App Store.",
+    role: "Game design, development and release on my own: rules, iOS app, App Store submission, and the support and privacy pages.",
+    built: [
+      "Original rules: four colours of tiles numbered 1–13, a black joker, six pockets, a rack limit of 10, and the first to open three sets wins",
+      "Flick-to-shoot controls: pull back on the white chip and release, with a power meter and an aim line that shows where the first tile will go",
+      "Three opponents, from easy to hard: Çaycı Ahmet, Kahveci Nuri and Usta Zeki",
+      "Two players on one phone, with the racks hidden when the turn changes",
+      "Coins from wins, sets and streaks, a Daily Tea reward and a shop for table themes and white chips. Free, with no ads and no real-money purchases",
+      "Turkish and English in one app, following the phone's language",
+      "Optional anonymous usage data that can be switched off in settings, with support and privacy pages hosted on this site",
+      "Published on the App Store after App Review; version 1.1 went live in December 2026"
+    ],
+    mechanics: [
+      "Pull back on the white chip and release to shoot",
+      "Pocket at least one tile and you shoot again",
+      "Sets are runs of one colour (12-13-1 counts) or the same number in different colours",
+      "When your rack is full, discard a tile; your opponent can grab it from the table",
+      "Open three sets before your opponent does"
+    ],
+    results: [
+      { value: "App Store", label: "version 1.1 live, December 2026" },
+      { value: "3", label: "opponents, easy to hard, plus two-player mode" },
+      { value: "TR + EN", label: "in one app" }
+    ],
+    stack: ["Swift", "Localization", "App Store release"],
+    links: [
+      { label: "Get it on the App Store", url: "https://apps.apple.com/tr/app/fiske-okey/id6836422953", kind: "live" },
+      { label: "Support and FAQ", url: "fiske-okey/support.html", kind: "page" },
+      { label: "Privacy policy", url: "fiske-okey/privacy.html", kind: "page" }
+    ],
+    gallery: {
+      type: "phone",
+      items: [
+        { src: "images/games/fiske-home.jpg", caption: "Home: pick your opponent", alt: "Fiske Okey home screen with tile-style logo, the Daily Tea reward and three opponents: Çaycı Ahmet, Kahveci Nuri and Usta Zeki" },
+        { src: "images/games/fiske-start.jpg", caption: "You start: first to open three sets wins", alt: "Billiards table with numbered tiles and the message: you start, the first to open three sets wins" },
+        { src: "images/games/fiske-aim.jpg", caption: "Aiming: power meter and guide line", alt: "White chip pulled back at 47% power with a dashed aim line towards a green 11 next to the side pocket" },
+        { src: "images/games/fiske-rack.jpg", caption: "A full rack, and the opponent's first set", alt: "Rack holding ten tiles while the opponent has opened a set of two fives and the joker" }
       ]
     }
   },
@@ -1049,7 +1216,7 @@ window.PROJECTS = [
 window.APP_PLAYGROUND = ["vision-assistant", "safemap", "smart-pet-feeder", "school-management", "last-time", "thesis-management", "coinapp"];
 
 /* Games shown in the Arcade, in order */
-window.ARCADE = ["seagull-pier", "mesai-survivors", "vapura-yetistir", "splash-fairies", "spinverse", "dont-poop-on-me", "dont-burn-me", "street-rush", "cosmic-odyssey", "sor-bakalim", "bugun-nasil-gececek"];
+window.ARCADE = ["fiske-okey", "seagull-pier", "mesai-survivors", "vapura-yetistir", "splash-fairies", "spinverse", "dont-poop-on-me", "dont-burn-me", "street-rush", "cosmic-odyssey", "sor-bakalim", "bugun-nasil-gececek"];
 
 /*
   Tech map. Each name is matched against project stacks.
@@ -1064,7 +1231,7 @@ window.TECH_MAP = [
     { name: "Hugging Face Transformers" }, { name: "mT5-small", label: "mT5 fine-tuning" },
     { name: "Qwen2.5-7B" }, { name: "Few-shot prompting" }, { name: "LLM evaluation" },
     { name: "Information extraction" }, { name: "NER" }, { name: "RAG" },
-    { name: "LLM red-teaming" }, { name: "OWASP LLM Top 10" }, { name: "Anthropic API" }, { name: "Ollama" },
+    { name: "LLM red-teaming" }, { name: "OWASP LLM Top 10" }, { name: "Anthropic API" }, { name: "Ollama" }, { name: "BM25", label: "BM25 retrieval" },
     { name: "BeautifulSoup" }, { name: "pdfplumber" }, { name: "Regular expressions" }
   ]},
   { group: "Mobile & games", items: [
@@ -1075,7 +1242,7 @@ window.TECH_MAP = [
     { name: "Localization" }, { name: "TestFlight" }, { name: "App Store release" }
   ]},
   { group: "Backend, APIs & web", items: [
-    { name: "Python" }, { name: "FastAPI" }, { name: "Node.js" }, { name: "Express" },
+    { name: "Python" }, { name: "FastAPI" }, { name: "Pydantic" }, { name: "Node.js" }, { name: "Express" },
     { name: "Django" }, { name: "REST API", label: "REST" }, { name: "GraphQL" },
     { name: "Firebase", also: ["Firebase Auth", "Firebase Storage"] },
     { name: "Streamlit" }, { name: "Render" }, { name: "Cloudinary" }, { name: "asyncio" }, { name: "httpx" }, { name: "Jinja2" },

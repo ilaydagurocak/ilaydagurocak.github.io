@@ -73,6 +73,19 @@
         <path d="M96 62h48M136 54l8 8-8 8" fill="none" stroke="var(--purple)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg></div>`;
     }
+    if (glyph === "funds") {
+      const g = (x, plan, used) => `<rect x="${x}" y="${100 - plan}" width="22" height="${plan}" rx="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+        <rect x="${x + 26}" y="${100 - used}" width="22" height="${used}" rx="3" fill="var(--purple)"/>`;
+      return `<div class="v-text"><svg viewBox="0 0 240 120" aria-hidden="true">
+        <path d="M20 100H224" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
+        ${g(30, 70, 70)}${g(96, 56, 26)}${g(162, 34, 34)}
+        <rect x="150" y="8" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+        <text x="163" y="16" font-size="10" fill="currentColor" opacity=".75">plan</text>
+        <rect x="190" y="8" width="9" height="9" rx="2" fill="var(--purple)"/>
+        <text x="203" y="16" font-size="10" fill="currentColor" opacity=".75">used</text>
+        <text x="20" y="114" font-size="10" fill="currentColor" opacity=".7">Fund-use report · TL</text>
+      </svg></div>`;
+    }
     return `<div class="v-text"><svg viewBox="0 0 240 120" aria-hidden="true">
       <path d="M20 100H224M20 100V12" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
       <path d="M24 26C60 70 90 84 130 90S200 96 220 96" fill="none" stroke="var(--purple)" stroke-width="3" stroke-linecap="round"/>

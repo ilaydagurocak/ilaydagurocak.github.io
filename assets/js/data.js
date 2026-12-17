@@ -306,6 +306,56 @@ window.PROJECTS = [
   },
 
   {
+    id: "saglama",
+    title: "Sağlama",
+    category: "ai",
+    size: "wide",
+    tint: "lavender",
+    badges: ["AI agent harness", "In progress"],
+    tagline: "A verification-first agent harness for real engineering tasks, built for Google's Physical-Engineering's Last Exam.",
+    summary: "Checks an engineering agent's deliverables before it may say \"done\". Every guard can be switched off, so its effect can be measured.",
+    cardStat: { value: "6", label: "switchable guards" },
+    visual: { type: "landscape", imgs: ["images/ai/saglama-architecture.jpg"] },
+    overview: "Physical-Engineering's Last Exam (PLE) is Google's benchmark of 85 long engineering tasks across structural, civil, electrical and mechanical engineering, run as a Kaggle hackathon for agent harnesses. Each task hands an agent a project folder of drawings, specifications and spreadsheets and asks for a graded deliverable: a calculation package, a design review, a drawing revision or a technical memo. Sağlama (Turkish for re-checking a calculation a second way) keeps the plain tool-calling loop of the official minimal sample and adds cheap, model-independent guards that check the work before the agent may finish.",
+    problem: "Even the strongest models solve only about half of these tasks. The organizers name how agents fail: they misread drawing callouts, apply the wrong code clause, drop unit conversions or stop early. Several of these failures can be caught without a smarter model, and measuring which checks actually move the score is the point of the project.",
+    role: "Designed and built on my own as a learning and portfolio project. The goal is a measured, open study of what helps an engineering agent, not a leaderboard prize.",
+    built: [
+      "Deliverable check: pulls every path the task asks for out of the instruction, records which already exist, and before the agent may finish checks that each one exists, has changed and opens as its format (Word, Excel, PDF, IFC, JSON, CSV and every file inside a submission zip), sending problems back for up to two fix rounds",
+      "Catches quiet grading traps, such as spreadsheet formulas saved without values (a grader reading cell values sees blanks) and placeholder text like TODO or TBD",
+      "Unit-aware calculator tool built on Pint, with US engineering units (kip, ksi, psf, gpm, MBH), that refuses conversions between different dimensions",
+      "One-time review against the instruction's own requirements, a nudge at half time if a deliverable is still missing, and a final message that names every deliverable for the rubric judge",
+      "Access to the task's own applications (documents, spreadsheets, email, CAD) through two compact MCP tools instead of a catalog of hundreds",
+      "Every guard switchable by a flag and logged as a structured event, with scripts that run each ablation on the 29 dev tasks and turn the runs into score, cost and failure-breakdown figures",
+      "17 offline tests that run the real harness over the competition protocol against a scripted model and a local evaluator, with no Docker or API key needed"
+    ],
+    results: [
+      { value: "6", label: "guards, each switchable for ablations" },
+      { value: "17", label: "offline end-to-end and unit tests" },
+      { value: "29", label: "public dev tasks for the measurements" }
+    ],
+    stack: ["Python", "asyncio", "LLM evaluation", "OpenAI-compatible APIs", "MCP", "Pint", "pytest", "Docker"],
+    arch: {
+      type: "flow",
+      caption: "What happens when the agent wants to finish",
+      nodes: [
+        { title: "Targets", text: "Deliverable paths from the instruction, probed at the start" },
+        { title: "Work", text: "Tool-calling loop: bash, files, calc, MCP apps" },
+        { title: "Check", text: "Exists, changed, opens as its format" },
+        { title: "Fix", text: "Problems go back to the model, up to 2 rounds" },
+        { title: "Review", text: "Once, against the task's own requirements" },
+        { title: "Finish", text: "Final message names every deliverable" }
+      ]
+    },
+    note: "Work in progress: the harness and its offline tests are done; the dev-set runs and ablation results come next.",
+    gallery: {
+      type: "landscape",
+      items: [
+        { src: "images/ai/saglama-architecture.jpg", caption: "Architecture: the agent loop, its tools and the guards", alt: "Diagram of the Sağlama harness between the PLE evaluator, the task container and the model, with five guards: targets, early draft, deliverable check, checklist review and final summary" }
+      ]
+    }
+  },
+
+  {
     id: "safemap",
     title: "SafeMap",
     category: "mobile",
@@ -1231,7 +1281,7 @@ window.TECH_MAP = [
     { name: "Hugging Face Transformers" }, { name: "mT5-small", label: "mT5 fine-tuning" },
     { name: "Qwen2.5-7B" }, { name: "Few-shot prompting" }, { name: "LLM evaluation" },
     { name: "Information extraction" }, { name: "NER" }, { name: "RAG" },
-    { name: "LLM red-teaming" }, { name: "OWASP LLM Top 10" }, { name: "Anthropic API" }, { name: "Ollama" }, { name: "BM25", label: "BM25 retrieval" },
+    { name: "LLM red-teaming" }, { name: "OWASP LLM Top 10" }, { name: "Anthropic API" }, { name: "Ollama" }, { name: "BM25", label: "BM25 retrieval" }, { name: "MCP", label: "MCP (Model Context Protocol)" },
     { name: "BeautifulSoup" }, { name: "pdfplumber" }, { name: "Regular expressions" }
   ]},
   { group: "Mobile & games", items: [

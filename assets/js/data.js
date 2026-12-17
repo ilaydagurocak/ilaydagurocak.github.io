@@ -356,6 +356,69 @@ window.PROJECTS = [
   },
 
   {
+    id: "tetkik",
+    title: "Tetkik",
+    category: "ai",
+    size: "wide",
+    tint: "sky",
+    badges: ["Agentic AI for banking", "In progress"],
+    tagline: "An LLM agent that drafts anti-money-laundering alert investigations, so a bank analyst can decide faster.",
+    summary: "Gathers the evidence for each AML alert with masked tools and writes a cited draft; checks and a human make the call.",
+    cardStat: { value: "24", label: "alert scenarios with benign twins" },
+    visual: { type: "browser", imgs: ["images/ai/tetkik-console.jpg"] },
+    overview: "Transaction-monitoring rules raise far more alerts than there are real cases, and analysts spend much of their time collecting the same evidence for every alert. Tetkik (Turkish for examination) is an agent that does that collection. For each alert it calls read-only tools, writes a draft investigation report in Turkish in which every claim cites the transactions behind it, and recommends one of three outcomes: close the alert, escalate it for a suspicious transaction report (ŞİB), or ask the customer for documents. The agent only drafts. Deterministic checks verify the draft, a policy gate picks the analyst queue, and a human decides.",
+    problem: "An LLM that reads bank data has to be auditable before a bank can use it. Every claim must trace back to evidence, personal data must stay inside the bank, and a sanctions hit must never be closed because a model sounded confident. The project tests how far an agent can take the evidence-gathering work while those rules hold.",
+    role: "Designed and built on my own as a portfolio project for banking and fintech roles. All data is synthetic, and every person, company and watchlist entry is invented. MIT licence.",
+    built: [
+      "A synthetic bank with 144 customers, months of ordinary activity and 24 scenarios. Every monitoring rule has a suspicious case and a benign twin that trips the same rule. In 10 context scenarios the numbers point the wrong way on purpose, and only descriptions and profile fit tell the twins apart",
+      "Seven read-only tools with least privilege: a run can read only its own alert's customer and accounts. Every natural person is pseudonymized and sanctions and PEP screening runs locally, so the model never sees a real name",
+      "Provenance and a claim validator. Every ID a tool returns is recorded. Drafts that cite unseen or invented IDs, or TL amounts that don't match the cited transactions, are rejected and sent back for up to two repairs",
+      "A deterministic policy gate: a sanctions match or a high-risk country blocks a fast close, and invalid, low-confidence or document-request drafts go to a priority queue",
+      "A hash-chained audit log covering run settings, the prompt hash, every model step and tool result, each draft, its route, every unmasking and the analyst's decision. Editing or deleting any line breaks the chain",
+      "A Streamlit analyst console with three queues, a live chain check and decisions that require a written reason. The same tools are also served over MCP",
+      "Two baselines on the same tools and checks (escalate everything, and a numbers-only playbook), an evaluation harness with cost tracking, support for any OpenAI-compatible endpoint including local Ollama, and an adapter for IBM's public AMLworld data"
+    ],
+    results: [
+      { value: "24", label: "scenarios, each rule with a suspicious case and a benign twin" },
+      { value: "12 of 30", label: "wrong closes by the baseline stopped by the policy gate" },
+      { value: "0", label: "real person names in any tool result sent to the model, checked on every test alert" },
+      { value: "36", label: "offline tests, including masking, validation and audit tampering" }
+    ],
+    compareTitle: "Baselines: decision accuracy on 144 synthetic alerts",
+    compareText: "Both baselines run through the same tools, validator and policy gate. The numbers-only playbook gets every context scenario wrong by design, and that gap is what the LLM agent will be measured on next.",
+    compare: [
+      { label: "Escalate everything (rules only)", value: 50 },
+      { label: "Numbers-only playbook, numeric scenarios", value: 93 },
+      { label: "Numbers-only playbook, context scenarios", value: 0 }
+    ],
+    stack: ["Python", "LLM agents", "Tool calling", "OpenAI-compatible APIs", "Ollama", "MCP", "Pydantic", "Streamlit", "LLM evaluation", "pytest"],
+    arch: {
+      type: "flow",
+      caption: "The agent drafts, the checks verify, a human decides",
+      nodes: [
+        { title: "Alert", text: "7 deterministic monitoring rules" },
+        { title: "Investigate", text: "Masked, read-only tools scoped to one alert" },
+        { title: "Draft", text: "Turkish report, every claim cites its evidence" },
+        { title: "Validate", text: "Seen IDs, matching amounts, up to 2 repairs" },
+        { title: "Route", text: "Policy gate: sanctions and high-risk countries" },
+        { title: "Decide", text: "Analyst decides with a reason, hash-chained log" }
+      ]
+    },
+    note: "Work in progress: the agent, guards, console and baselines are done; the LLM evaluation runs come next.",
+    links: [
+      { label: "View on GitHub", url: "https://github.com/ilaydagurocak/AIAgent", kind: "github" }
+    ],
+    gallery: {
+      type: "landscape",
+      items: [
+        { src: "images/ai/tetkik-console.jpg", caption: "Analyst console: the draft, its cited evidence and the decision form", alt: "Tetkik analyst console showing an alert queue, a structuring alert routed to the ŞİB review queue, its red flags with transaction citations and the analyst decision form" },
+        { src: "images/ai/tetkik-gate.jpg", caption: "The policy gate holds back a close on an exact sanctions-name match", alt: "Tetkik console showing a watchlist alert that the baseline recommended closing, routed to the priority queue because the name exactly matches a sanctions entry" },
+        { src: "images/ai/tetkik-architecture.jpg", caption: "Architecture: agent loop, tools, validator, policy gate and audit log", alt: "Diagram of Tetkik: alert, agent loop, tools, bank data, report validator, policy gate, analyst and a hash-chained audit log under all of them" }
+      ]
+    }
+  },
+
+  {
     id: "safemap",
     title: "SafeMap",
     category: "mobile",
@@ -1282,6 +1345,7 @@ window.TECH_MAP = [
     { name: "Qwen2.5-7B" }, { name: "Few-shot prompting" }, { name: "LLM evaluation" },
     { name: "Information extraction" }, { name: "NER" }, { name: "RAG" },
     { name: "LLM red-teaming" }, { name: "OWASP LLM Top 10" }, { name: "Anthropic API" }, { name: "Ollama" }, { name: "BM25", label: "BM25 retrieval" }, { name: "MCP", label: "MCP (Model Context Protocol)" },
+    { name: "LLM agents", label: "LLM agents & tool calling", also: ["Tool calling"] },
     { name: "BeautifulSoup" }, { name: "pdfplumber" }, { name: "Regular expressions" }
   ]},
   { group: "Mobile & games", items: [
